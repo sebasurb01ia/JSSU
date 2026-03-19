@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juan Sebastián Sánchez — IA · Unity · Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #0c0c0c;
+  --ink-2:   #1e1e1e;
+  --ink-3:   #4a4a4a;
+  --ink-4:   #999;
+  --paper:   #f4f1eb;
+  --paper-2: #ece8df;
+  --paper-3: #e2ddd3;
+  --warm:    #c8401a;
+  --warm-l:  #e8724a;
+  --blue:    #0f2d52;
+  --violet:  #4a1d96;
+  --green:   #1a4d2e;
+  --line:    rgba(12,12,12,.09);
+  --neon:#00ff88;
+  --glow:0 0 10px rgba(0,255,136,.5),0 0 28px rgba(0,255,136,.15);
+  --line-s:  rgba(12,12,12,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Syne',sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+/* grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.6;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 3.5rem;height:60px;
+  background:rgba(244,241,235,.93);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;
+  color:var(--ink);text-decoration:none;
+}
+.nav-logo span{color:var(--warm);font-style:italic}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{
+  font-size:.72rem;font-weight:600;letter-spacing:.1em;
+  color:var(--ink-3);text-decoration:none;text-transform:uppercase;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:1.2rem}
+.nav-avail{
+  display:flex;align-items:center;gap:.45rem;
+  font-size:.68rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--green);
+}
+.nav-avail::before{
+  content:'';width:7px;height:7px;background:#27ae60;
+  border-radius:50%;animation:pulse 2.5s infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(39,174,96,.5)}70%{box-shadow:0 0 0 6px rgba(39,174,96,0)}}
+.nav-cv{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;font-weight:500;letter-spacing:.08em;
+  color:var(--paper);background:var(--ink);
+  padding:.42rem 1.1rem;text-decoration:none;text-transform:uppercase;
+  transition:background .2s;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+.nav-cv:hover{background:var(--warm)}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:grid;
+  grid-template-rows:1fr auto;
+  padding:100px 3.5rem 3rem;
+  max-width:1200px;margin:0 auto;
+  position:relative;
+}
+.hero-top{
+  display:flex;flex-direction:column;
+  justify-content:center;padding-bottom:3rem;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;font-weight:400;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--ink-4);
+  margin-bottom:2rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.hero-eyebrow::before{
+  content:'';width:3rem;height:1px;background:currentColor;display:block;
+}
+.hero-name{
+  font-family:'Playfair Display',serif;
+  font-weight:900;
+  font-size:clamp(3.5rem,9vw,8rem);
+  line-height:.88;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  margin-bottom:2.5rem;
+}
+.hero-name .line-italic{
+  font-style:italic;color:var(--warm);
+  display:block;
+}
+.hero-name .line-outline{
+  display:block;
+  -webkit-text-stroke:2px var(--ink);
+  color:transparent;
+}
+/* animated underline on outline line */
+.hero-name .line-outline{position:relative;display:inline-block}
+.hero-name .line-outline::after{
+  content:'';position:absolute;bottom:4px;left:0;
+  width:100%;height:3px;
+  background:var(--warm);
+  transform:scaleX(0);transform-origin:left;
+  animation:underlineIn 1s .8s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes underlineIn{to{transform:scaleX(1)}}
+
+.hero-split{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:end;
+  padding-top:2rem;border-top:1px solid var(--line-s);
+}
+.hero-bio{
+  font-size:1.08rem;font-weight:500;
+  color:var(--ink-2);line-height:1.65;
+}
+.hero-bio strong{
+  color:var(--warm);font-weight:700;
+}
+.hero-specs{
+  display:flex;flex-direction:column;gap:.55rem;
+  align-items:flex-end;
+}
+.hspec{
+  display:flex;align-items:center;gap:.6rem;
+  font-size:.82rem;font-weight:700;
+  letter-spacing:.03em;color:var(--ink-2);
+  text-transform:uppercase;
+}
+.hspec-bar{
+  height:2px;background:var(--ink-3);
+  transition:width .3s;
+}
+.hspec:nth-child(1) .hspec-bar{width:3rem;background:var(--warm)}
+.hspec:nth-child(2) .hspec-bar{width:2rem;background:var(--violet)}
+.hspec:nth-child(3) .hspec-bar{width:2.5rem;background:var(--blue)}
+.hspec:nth-child(4) .hspec-bar{width:1.5rem;background:var(--green)}
+
+.hero-scroll{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  letter-spacing:.18em;color:var(--ink-4);text-transform:uppercase;
+  animation:bounce 2.5s ease-in-out infinite;
+}
+.hero-scroll::after{content:'↓';font-size:.85rem}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1200px;margin:0 auto;padding:0 3.5rem}
+section{padding:110px 0;border-top:1px solid var(--line)}
+#hero{border-top:none}
+
+.sec-header{margin-bottom:5rem}
+.sec-kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;font-weight:400;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-4);
+  margin-bottom:.8rem;display:flex;align-items:center;gap:.75rem;
+}
+.sec-kicker::before{content:'';width:2rem;height:1px;background:currentColor}
+.sec-title{
+  font-family:'Playfair Display',serif;
+  font-weight:900;
+  font-size:clamp(2.2rem,5vw,4rem);
+  line-height:.92;letter-spacing:-.02em;
+  color:var(--ink);
+}
+.sec-title em{font-style:italic;color:var(--warm)}
+
+/* ── PROJECTS ── */
+#projects{background:var(--paper)}
+.proj-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:1px;background:var(--line-s);
+  border:1px solid var(--line-s);
+}
+.proj-card{
+  background:var(--paper);
+  padding:2.5rem;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateY(18px);
+  transition:opacity .5s ease,transform .5s ease,background .25s;
+}
+.proj-card.vis{opacity:1;transform:translateY(0)}
+.proj-card:hover{background:var(--paper-2)}
+.proj-card:hover .proj-arr{opacity:1;transform:translate(4px,-4px)}
+.proj-cat{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;font-weight:400;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-4);
+  margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cat-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.d-auto{background:var(--warm)}.d-web{background:var(--blue)}.d-vr{background:var(--green)}.d-game{background:var(--violet)}
+.proj-title{
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:1.5rem;
+  letter-spacing:-.01em;line-height:1.15;
+  color:var(--ink);margin-bottom:.75rem;
+}
+.proj-desc{
+  font-size:.9rem;font-weight:500;
+  color:var(--ink-3);line-height:1.75;
+  flex:1;margin-bottom:1.8rem;
+}
+.proj-foot{
+  display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:.5rem;
+}
+.proj-stack{display:flex;flex-wrap:wrap;gap:.3rem}
+.stk{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;font-weight:400;letter-spacing:.05em;
+  color:var(--ink-3);padding:.2rem .55rem;
+  border:1px solid var(--line-s);border-radius:2px;
+}
+.proj-link{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);
+  text-decoration:none;display:flex;align-items:center;gap:.3rem;
+  border-bottom:2px solid var(--ink);padding-bottom:1px;
+  transition:color .2s,border-color .2s;
+}
+.proj-link:hover{color:var(--warm);border-color:var(--warm)}
+.proj-arr{opacity:0;transition:opacity .2s,transform .25s}
+
+/* case study */
+.case-btn{
+  margin-top:1.2rem;width:100%;
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);background:var(--paper-2);
+  border:1px solid var(--line-s);padding:.65rem 1rem;
+  cursor:pointer;text-align:left;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:all .2s;
+}
+.case-btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.case-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)}
+.case-body.open{max-height:320px}
+.case-inner{padding:1.4rem;background:var(--paper-2);margin-top:.5rem}
+.case-row{display:flex;gap:.8rem;margin-bottom:.9rem}
+.case-row:last-child{margin-bottom:0}
+.case-lbl{
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;
+  font-weight:500;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-4);margin-bottom:.25rem;
+}
+.case-txt{font-size:.84rem;font-weight:500;color:var(--ink-2);line-height:1.65}
+.case-result{
+  display:inline-block;margin-top:.35rem;margin-right:.4rem;
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:500;
+  color:var(--green);border:1px solid rgba(26,77,46,.25);
+  padding:.22rem .65rem;background:rgba(26,77,46,.05);
+}
+
+/* ── GAMEDEV ── */
+#gamedev{background:var(--ink)}
+#gamedev .sec-kicker{color:rgba(244,241,235,.3)}
+#gamedev .sec-title{color:var(--paper)}
+#gamedev .sec-title em{color:var(--warm-l)}
+
+.gd-layout{
+  display:grid;grid-template-columns:1fr 1.6fr;
+  gap:5rem;margin-bottom:5rem;align-items:start;
+}
+.gd-manifesto{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:700;font-style:italic;
+  color:rgba(244,241,235,.85);line-height:1.55;
+}
+.gd-manifesto strong{
+  font-style:normal;color:var(--warm-l);
+  display:block;font-size:.9rem;
+  font-family:'Syne',sans-serif;
+  letter-spacing:.05em;margin-bottom:.5rem;
+}
+.gd-text{
+  font-size:.92rem;font-weight:500;
+  color:rgba(244,241,235,.5);line-height:1.8;
+  margin-bottom:1.8rem;
+}
+.gd-skills{display:flex;flex-wrap:wrap;gap:.4rem}
+.gs{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  font-weight:400;letter-spacing:.07em;text-transform:uppercase;
+  padding:.28rem .7rem;
+  border:1px solid rgba(74,29,150,.4);
+  color:rgba(180,150,255,.9);
+  background:rgba(74,29,150,.12);
+}
+
+.gd-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:rgba(244,241,235,.08);
+  border:1px solid rgba(244,241,235,.08);
+}
+.gd-card{
+  background:rgba(244,241,235,.03);
+  padding:2rem;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .5s ease,transform .5s ease,background .2s;
+}
+.gd-card.vis{opacity:1;transform:translateY(0)}
+.gd-card:hover{background:rgba(244,241,235,.06)}
+.gd-ico{font-size:1.6rem;margin-bottom:1rem}
+.gd-card-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;
+  color:var(--paper);margin-bottom:.5rem;letter-spacing:-.01em;
+}
+.gd-card-desc{
+  font-size:.82rem;font-weight:500;
+  color:rgba(244,241,235,.45);line-height:1.7;
+}
+.gd-tags{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.9rem}
+.gtag{
+  font-family:'JetBrains Mono',monospace;font-size:.54rem;
+  font-weight:400;letter-spacing:.06em;
+  color:rgba(180,150,255,.8);
+  border:1px solid rgba(74,29,150,.3);
+  padding:.14rem .45rem;background:rgba(74,29,150,.1);
+}
+
+/* ── SERVICES ── */
+#services{background:var(--paper-2)}
+.srv-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1px;background:var(--line-s);
+  border:1px solid var(--line-s);
+}
+.srv{
+  background:var(--paper-2);
+  padding:3rem 2.5rem;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .5s ease,transform .5s ease,background .2s;
+  position:relative;
+}
+.srv.vis{opacity:1;transform:translateY(0)}
+.srv:hover{background:var(--paper-3)}
+.srv-num{
+  font-family:'Playfair Display',serif;
+  font-size:4.5rem;font-weight:900;font-style:italic;
+  line-height:1;
+  position:absolute;top:1.5rem;right:2rem;
+  opacity:.07;color:var(--ink);
+}
+.srv-ico{font-size:1.5rem;margin-bottom:1.2rem}
+.srv-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);
+  margin-bottom:.6rem;
+}
+.srv-desc{
+  font-size:.9rem;font-weight:500;
+  color:var(--ink-3);line-height:1.75;margin-bottom:1.3rem;
+}
+.srv-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.stg{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  font-weight:400;letter-spacing:.06em;
+  color:var(--ink-3);padding:.2rem .55rem;
+  border:1px solid var(--line-s);
+}
+.srv-accent{border-left:3px solid var(--warm)}
+.srv-accent2{border-left:3px solid var(--violet)}
+.srv-accent3{border-left:3px solid var(--blue)}
+.srv-accent4{border-left:3px solid var(--green)}
+
+/* ── EXPERIENCE ── */
+#experience{background:var(--paper)}
+.exp-item{
+  display:grid;grid-template-columns:200px 1fr;
+  gap:4rem;padding:3rem 0;
+  border-bottom:1px solid var(--line);
+  opacity:0;transform:translateY(14px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.exp-item:first-child{border-top:1px solid var(--line)}
+.exp-item.vis{opacity:1;transform:translateY(0)}
+.exp-meta{}
+.exp-period{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;font-weight:400;letter-spacing:.08em;
+  color:var(--ink-4);margin-bottom:.4rem;line-height:1.5;
+}
+.exp-role{
+  font-family:'Playfair Display',serif;
+  font-size:1.35rem;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);
+  margin-bottom:.2rem;
+}
+.exp-co{
+  font-size:.82rem;font-weight:700;
+  color:var(--warm);letter-spacing:.02em;
+  text-transform:uppercase;margin-bottom:.9rem;
+}
+.exp-bullets{list-style:none;margin-bottom:1rem}
+.exp-bullets li{
+  font-size:.9rem;font-weight:500;
+  color:var(--ink-3);line-height:1.7;
+  padding-left:1.2rem;position:relative;margin-bottom:.3rem;
+}
+.exp-bullets li::before{content:'—';position:absolute;left:0;color:var(--ink-4)}
+.exp-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.etag{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  font-weight:400;letter-spacing:.05em;
+  color:var(--ink-3);padding:.18rem .55rem;
+  border:1px solid var(--line-s);
+}
+
+/* ── EDUCATION ── */
+#education{background:var(--paper-2)}
+.edu-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--line-s);border:1px solid var(--line-s);
+}
+.edu-card{
+  background:var(--paper-2);padding:2.5rem 2rem;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .5s ease,transform .5s ease,background .2s;
+  position:relative;overflow:hidden;
+}
+.edu-card.vis{opacity:1;transform:translateY(0)}
+.edu-card:hover{background:var(--paper-3)}
+.edu-card::before{
+  content:attr(data-year);
+  position:absolute;bottom:-1rem;right:1rem;
+  font-family:'Playfair Display',serif;
+  font-size:6rem;font-weight:900;font-style:italic;
+  color:var(--ink);opacity:.04;line-height:1;pointer-events:none;
+}
+.edu-year{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;font-weight:500;letter-spacing:.12em;
+  color:var(--warm);margin-bottom:.6rem;
+}
+.edu-degree{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);
+  margin-bottom:.3rem;line-height:1.25;
+}
+.edu-school{
+  font-size:.82rem;font-weight:600;
+  color:var(--ink-3);
+}
+
+/* ── SKILLS ── */
+#skills{background:var(--paper)}
+.skills-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:4rem;
+}
+.skill-group-title{
+  font-family:'Syne',sans-serif;
+  font-size:.68rem;font-weight:800;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-4);
+  margin-bottom:1.5rem;padding-bottom:.6rem;
+  border-bottom:2px solid var(--ink);
+}
+.skill-item{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:.5rem 0;border-bottom:1px solid var(--line);
+}
+.skill-name{
+  font-size:.9rem;font-weight:700;color:var(--ink-2);
+}
+.skill-lvl{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;font-weight:400;letter-spacing:.06em;
+}
+.lvl-good{color:var(--green)}
+.lvl-mid{color:var(--blue)}
+.lvl-learn{color:var(--ink-4)}
+
+/* ── CONTACT ── */
+#contact{background:var(--warm);padding:110px 0;border-top:none}
+#contact .sec-kicker{color:rgba(244,241,235,.45)}
+#contact .sec-title{color:var(--paper)}
+#contact .sec-title em{
+  color:transparent;
+  -webkit-text-stroke:2px var(--paper);
+}
+.contact-layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:5rem;align-items:start;
+}
+.contact-big{
+  font-family:'Playfair Display',serif;
+  font-size:1.2rem;font-weight:700;font-style:italic;
+  color:rgba(244,241,235,.75);line-height:1.6;
+  margin-bottom:2rem;
+}
+.contact-sub{
+  font-size:.88rem;font-weight:500;
+  color:rgba(244,241,235,.5);line-height:1.7;
+}
+.clinks{display:flex;flex-direction:column;gap:.75rem}
+.clink{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 1.4rem;
+  border:1px solid rgba(244,241,235,.2);
+  text-decoration:none;
+  transition:all .2s;
+}
+.clink:hover{background:rgba(244,241,235,.08);border-color:rgba(244,241,235,.5)}
+.clink:hover .clink-arr{transform:translate(4px,-4px);color:var(--paper)}
+.clink-left{}
+.clink-lbl{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.57rem;font-weight:400;letter-spacing:.15em;
+  text-transform:uppercase;color:rgba(244,241,235,.4);
+  margin-bottom:.15rem;
+}
+.clink-val{
+  font-size:.88rem;font-weight:600;
+  color:rgba(244,241,235,.85);
+}
+.clink-arr{
+  font-size:1rem;color:rgba(244,241,235,.3);
+  transition:transform .2s,color .2s;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink-2);color:rgba(244,241,235,.25);
+  padding:1.5rem 3.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  letter-spacing:.08em;border-top:1px solid rgba(244,241,235,.07);
+  flex-wrap:wrap;gap:.5rem;
+}
+footer a{color:rgba(244,241,235,.35);text-decoration:none;transition:color .2s}
+footer a:hover{color:var(--warm-l)}
+.footer-links{display:flex;gap:1.5rem}
+
+/* ── REVEAL ── */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.rev.vis{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 1.5rem}.nav-links{display:none}
+  .wrap{padding:0 1.5rem}
+  #hero{padding:90px 1.5rem 3rem}
+  .hero-split{grid-template-columns:1fr;gap:2rem}
+  .hero-specs{align-items:flex-start}
+  section{padding:80px 0}
+  .gd-layout{grid-template-columns:1fr;gap:2.5rem}
+  .gd-cards{grid-template-columns:1fr}
+  .srv-grid{grid-template-columns:1fr}
+  .skills-grid{grid-template-columns:1fr 1fr;gap:2.5rem}
+  .contact-layout{grid-template-columns:1fr;gap:2.5rem}
+  .edu-grid{grid-template-columns:1fr}
+  .exp-item{grid-template-columns:1fr;gap:.5rem}
+}
+@media(max-width:600px){
+  nav{padding:0 1.2rem}.nav-cv{display:none}
+  .wrap{padding:0 1.2rem}
+  #hero{padding:80px 1.2rem 2.5rem}
+  .hero-name{font-size:clamp(2.8rem,12vw,4.5rem)}
+  section{padding:60px 0}
+  .proj-grid{grid-template-columns:1fr}
+  .skills-grid{grid-template-columns:1fr}
+  footer{padding:1.2rem;flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#hero" class="nav-logo">Juan <span>S.</span></a>
+  <ul class="nav-links">
+    <li><a href="#projects">Proyectos</a></li>
+    <li><a href="#gamedev">GameDev</a></li>
+    <li><a href="#services">Servicios</a></li>
+    <li><a href="#experience">Experiencia</a></li>
+    <li><a href="#contact">Contacto</a></li>
+    <li><a href="#arcade" style="color:#00ff88">🕹 Jugar</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-avail">Disponible · Remoto</div>
+    <a href="#contact" class="nav-cv">Contactar</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-top">
+    <div class="hero-eyebrow">Cali, Colombia · sebasurb01</div>
+    <h1 class="hero-name">
+      Juan<br>
+      <em class="line-italic">Sebastián</em>
+      <span class="line-outline">Sánchez</span>
+    </h1>
+    <div class="hero-split">
+      <p class="hero-bio">
+        Ingeniero en Automática. Construyo
+        <strong>automatizaciones con IA</strong>,
+        experiencias <strong>Unity & VR</strong> y sitios web
+        que resuelven problemas reales —
+        desde Cali para el mundo.
+      </p>
+      <div class="hero-specs">
+        <div class="hspec"><span class="hspec-bar"></span>Automatización IA</div>
+        <div class="hspec"><span class="hspec-bar"></span>Unity · VR · GameDev</div>
+        <div class="hspec"><span class="hspec-bar"></span>Desarrollo Web</div>
+        <div class="hspec"><span class="hspec-bar"></span>Trabajo Remoto 🌎</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">01 — Trabajo real</div>
+      <h2 class="sec-title">Pro<em>yectos</em></h2>
+    </div>
+    <div class="proj-grid">
+
+      <div class="proj-card">
+        <div class="proj-cat"><span class="cat-dot d-auto"></span>Automatización · n8n</div>
+        <div class="proj-title">Sistema Automatizado de Leads</div>
+        <p class="proj-desc">Captura y gestión automática de leads desde WordPress vía Webhooks. n8n procesa, valida y almacena cada lead en Notion sin intervención manual. Proyecto final Bootcamp IA MinTIC 2026.</p>
+        <div class="proj-foot">
+          <div class="proj-stack">
+            <span class="stk">WordPress</span><span class="stk">n8n</span><span class="stk">Webhooks</span><span class="stk">Notion</span>
+          </div>
+          <a href="https://github.com/sebasurb01" target="_blank" class="proj-link">GitHub <span class="proj-arr">↗</span></a>
+        </div>
+        <button class="case-btn" onclick="toggleCase(this)">
+          <span>Ver caso de estudio</span><span>+</span>
+        </button>
+        <div class="case-body">
+          <div class="case-inner">
+            <div class="case-row"><div>🔴</div><div><div class="case-lbl">Problema</div><div class="case-txt">Leads copiados manualmente desde formularios a hojas de cálculo. Lento, con errores, sin seguimiento.</div></div></div>
+            <div class="case-row"><div>⚡</div><div><div class="case-lbl">Solución</div><div class="case-txt">Webhook en WordPress activa n8n que procesa y almacena en Notion automáticamente con notificación al equipo.</div></div></div>
+            <div class="case-row"><div>✅</div><div><div class="case-lbl">Resultado</div><span class="case-result">0 min ingreso manual</span><span class="case-result">Base de datos centralizada</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-cat"><span class="cat-dot d-web"></span>Desarrollo Web</div>
+        <div class="proj-title">Sitio Corporativo Grupo IFC</div>
+        <p class="proj-desc">Diseño y desarrollo completo del sitio institucional del Grupo Empresarial IFC. WordPress con HTML/CSS personalizado, responsive, seguridad CMS y SEO técnico.</p>
+        <div class="proj-foot">
+          <div class="proj-stack">
+            <span class="stk">WordPress</span><span class="stk">HTML/CSS</span><span class="stk">SEO</span>
+          </div>
+          <a href="https://github.com/sebasurb01" target="_blank" class="proj-link">GitHub <span class="proj-arr">↗</span></a>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-cat"><span class="cat-dot d-vr"></span>VR · Industrial</div>
+        <div class="proj-title">Simulador VR Industrial</div>
+        <p class="proj-desc">Sistema de Realidad Virtual para investigación y capacitación en entornos industriales. Simula procesos de automatización en un espacio inmersivo. Desarrollado en U. del Cauca.</p>
+        <div class="proj-foot">
+          <div class="proj-stack">
+            <span class="stk">Unity</span><span class="stk">C#</span><span class="stk">VR/XR</span>
+          </div>
+          <a href="https://github.com/sebasurb01" target="_blank" class="proj-link">GitHub <span class="proj-arr">↗</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- GAMEDEV -->
+<section id="gamedev">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">02 — Mundos construidos</div>
+      <h2 class="sec-title">Game<em>Dev & VR</em></h2>
+    </div>
+    <div class="gd-layout rev">
+      <div class="gd-manifesto">
+        <strong>Por qué Unity + Automática es diferente</strong>
+        "No solo diseño experiencias — entiendo los sistemas físicos que simulan. Eso cambia todo."
+      </div>
+      <div>
+        <p class="gd-text">Desarrollo videojuegos y experiencias VR con Unity y C#. Mi formación en Automática Industrial me da perspectiva única para simulaciones realistas: entornos de capacitación, prototipos industriales, serious games. Apasionado por las nuevas tecnologías y los límites entre lo digital y lo físico.</p>
+        <div class="gd-skills">
+          <span class="gs">Unity 3D/2D</span><span class="gs">C#</span>
+          <span class="gs">VR / XR Toolkit</span><span class="gs">WebGL</span>
+          <span class="gs">Game AI / FSM</span><span class="gs">NavMesh</span>
+          <span class="gs">Physics Engine</span><span class="gs">Simulación Industrial</span>
+        </div>
+      </div>
+    </div>
+    <div class="gd-cards">
+      <div class="gd-card">
+        <div class="gd-ico">🥽</div>
+        <div class="gd-card-title">Simulador VR Industrial</div>
+        <p class="gd-card-desc">Entorno inmersivo para capacitación en procesos industriales. Desarrollado durante Ingeniería Automática en U. del Cauca.</p>
+        <div class="gd-tags"><span class="gtag">VR</span><span class="gtag">Unity</span><span class="gtag">C#</span><span class="gtag">Industrial</span></div>
+      </div>
+      <div class="gd-card">
+        <div class="gd-ico">🌿</div>
+        <div class="gd-card-title">Proyecto Indie 2D (WIP)</div>
+        <p class="gd-card-desc">Videojuego 2D indie en desarrollo activo. Exploración, sistema de inventario y narrativa generativa en Unity + C#.</p>
+        <div class="gd-tags"><span class="gtag">Unity 2D</span><span class="gtag">C#</span><span class="gtag">Indie</span></div>
+      </div>
+      <div class="gd-card">
+        <div class="gd-ico">🤖</div>
+        <div class="gd-card-title">Enemies AI Prototype</div>
+        <p class="gd-card-desc">Sistema de IA para enemigos: comportamiento FSM, pathfinding NavMesh, detección de jugador. Explorando LLMs en game AI.</p>
+        <div class="gd-tags"><span class="gtag">Unity</span><span class="gtag">FSM</span><span class="gtag">NavMesh</span><span class="gtag">AI</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">03 — Lo que ofrezco</div>
+      <h2 class="sec-title">Servi<em>cios</em></h2>
+    </div>
+    <div class="srv-grid">
+      <div class="srv srv-accent">
+        <div class="srv-num">01</div>
+        <div class="srv-ico">🔄</div>
+        <div class="srv-title">Automatización con IA</div>
+        <p class="srv-desc">Diseño workflows inteligentes con n8n y Make. Elimino procesos manuales y conecto herramientas para que trabajen solas — CRMs, formularios, notificaciones, reportes.</p>
+        <div class="srv-tags"><span class="stg">n8n</span><span class="stg">Make</span><span class="stg">Webhooks</span><span class="stg">REST APIs</span></div>
+      </div>
+      <div class="srv srv-accent2">
+        <div class="srv-num">02</div>
+        <div class="srv-ico">🤖</div>
+        <div class="srv-title">Agentes IA & Chatbots</div>
+        <p class="srv-desc">Construyo agentes conversacionales con GPT-4 y Claude. Integración en web, WhatsApp o plataformas propias con lógica y flujos personalizados.</p>
+        <div class="srv-tags"><span class="stg">LLMs</span><span class="stg">Prompt Eng.</span><span class="stg">Chatbots</span></div>
+      </div>
+      <div class="srv srv-accent3">
+        <div class="srv-num">03</div>
+        <div class="srv-ico">🌐</div>
+        <div class="srv-title">Desarrollo Web</div>
+        <p class="srv-desc">Sitios corporativos, landings y tiendas con WordPress y HTML/CSS/JS personalizado. SEO técnico, mobile-first y rendimiento optimizado desde el inicio.</p>
+        <div class="srv-tags"><span class="stg">WordPress</span><span class="stg">HTML/CSS</span><span class="stg">JavaScript</span><span class="stg">SEO</span></div>
+      </div>
+      <div class="srv srv-accent4">
+        <div class="srv-num">04</div>
+        <div class="srv-ico">🎮</div>
+        <div class="srv-title">Unity / VR / XR</div>
+        <p class="srv-desc">Videojuegos, simulaciones industriales y experiencias de Realidad Virtual con Unity. Ideal para EdTech, capacitación corporativa y prototipos XR.</p>
+        <div class="srv-tags"><span class="stg">Unity</span><span class="stg">C#</span><span class="stg">VR/XR</span><span class="stg">Simulación</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">04 — Historial</div>
+      <h2 class="sec-title">Experi<em>encia</em></h2>
+    </div>
+    <div>
+      <div class="exp-item">
+        <div class="exp-meta">
+          <div class="exp-period">Ene 2026<br>Presente</div>
+        </div>
+        <div>
+          <div class="exp-role">Desarrollador Web</div>
+          <div class="exp-co">Grupo Empresarial IFC · Cali</div>
+          <ul class="exp-bullets">
+            <li>Diseño y desarrollo del sitio web corporativo con WordPress.</li>
+            <li>HTML/CSS personalizado, responsive design y SEO técnico.</li>
+            <li>Seguridad CMS, optimización de rendimiento y mantenimiento.</li>
+          </ul>
+          <div class="exp-tags"><span class="etag">WordPress</span><span class="etag">HTML/CSS</span><span class="etag">SEO</span><span class="etag">Responsive</span></div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-meta">
+          <div class="exp-period">Jun 2018<br>Oct 2025</div>
+        </div>
+        <div>
+          <div class="exp-role">Asesor Comercial</div>
+          <div class="exp-co">Proeléctrico · Cali</div>
+          <ul class="exp-bullets">
+            <li>7 años en asesoría de productos eléctricos industriales.</li>
+            <li>Gestión del ciclo completo de ventas B2B y relaciones con clientes industriales.</li>
+          </ul>
+          <div class="exp-tags"><span class="etag">Ventas B2B</span><span class="etag">Industrial</span><span class="etag">CRM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">05 — Formación</div>
+      <h2 class="sec-title">Edu<em>cación</em></h2>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-card rev" data-year="2025">
+        <div class="edu-year">2025</div>
+        <div class="edu-degree">Ingeniería en Automática Industrial</div>
+        <div class="edu-school">Universidad del Cauca</div>
+      </div>
+      <div class="edu-card rev" data-year="2026">
+        <div class="edu-year">2026</div>
+        <div class="edu-degree">Bootcamp de Inteligencia Artificial</div>
+        <div class="edu-school">MinTIC / Talento Tech</div>
+      </div>
+      <div class="edu-card rev" data-year="2024">
+        <div class="edu-year">2024</div>
+        <div class="edu-degree">Fundamentos Data Science e IA</div>
+        <div class="edu-school">Platzi</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">06 — Arsenal</div>
+      <h2 class="sec-title">Skil<em>ls</em></h2>
+    </div>
+    <div class="skills-grid rev">
+      <div>
+        <div class="skill-group-title">IA & Automatización</div>
+        <div class="skill-item"><span class="skill-name">n8n / Make</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">Webhooks & APIs</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">AI Agents / LLMs</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+        <div class="skill-item"><span class="skill-name">Prompt Engineering</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+        <div class="skill-item"><span class="skill-name">Python</span><span class="skill-lvl lvl-learn">Aprendiendo</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Game Dev & VR</div>
+        <div class="skill-item"><span class="skill-name">Unity 3D / 2D</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">C#</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">VR / XR Toolkit</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">Game AI / FSM</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+        <div class="skill-item"><span class="skill-name">WebGL Build</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Web & Datos</div>
+        <div class="skill-item"><span class="skill-name">WordPress</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">HTML / CSS / JS</span><span class="skill-lvl lvl-good">Bueno</span></div>
+        <div class="skill-item"><span class="skill-name">MySQL / Linux</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+        <div class="skill-item"><span class="skill-name">Git</span><span class="skill-lvl lvl-mid">Intermedio</span></div>
+        <div class="skill-item"><span class="skill-name">AWS</span><span class="skill-lvl lvl-learn">Aprendiendo</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">07 — Hablemos</div>
+      <h2 class="sec-title">Con<em>tacto</em></h2>
+    </div>
+    <div class="contact-layout rev">
+      <div>
+        <p class="contact-big">"Si tienes algo interesante que construir, soy la persona indicada."</p>
+        <p class="contact-sub">Disponible para proyectos remotos de automatización IA, desarrollo web y Unity/VR. Respondo en menos de 24 horas.</p>
+      </div>
+      <div class="clinks">
+        <a href="mailto:juansancheurb@unicauca.edu.co" class="clink">
+          <div class="clink-left"><div class="clink-lbl">Email</div><div class="clink-val">juansancheurb@unicauca.edu.co</div></div>
+          <span class="clink-arr">↗</span>
+        </a>
+        <a href="tel:+573013892534" class="clink">
+          <div class="clink-left"><div class="clink-lbl">Teléfono</div><div class="clink-val">+57 301 389 2534</div></div>
+          <span class="clink-arr">↗</span>
+        </a>
+        <a href="https://github.com/sebasurb01" target="_blank" class="clink">
+          <div class="clink-left"><div class="clink-lbl">GitHub</div><div class="clink-val">github.com/sebasurb01</div></div>
+          <span class="clink-arr">↗</span>
+        </a>
+        <a href="https://linkedin.com/in/sebasurb01" target="_blank" class="clink">
+          <div class="clink-left"><div class="clink-lbl">LinkedIn</div><div class="clink-val">linkedin.com/in/sebasurb01</div></div>
+          <span class="clink-arr">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="arcade" style="background:#080a0f;padding:100px 0;border-top:1px solid rgba(0,0,0,.3)">
+  <div class="wrap">
+    <div class="sec-header rev">
+      <div class="sec-kicker">08 — Bonus stage</div>
+      <h2 class="sec-title" style="color:var(--paper)">Arcade <em style="color:#00ff88">Zone</em></h2>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1.4rem">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,235,.3);text-align:center">
+        Dispara: <span style="color:#00ff88">ESPACIO</span> · Mover: <span style="color:#00ff88">← →</span> · O usa los botones
+      </p>
+      <div id="score-display" style="font-family:'Press Start 2P',monospace;font-size:.65rem;color:#00ff88;letter-spacing:.08em;text-shadow:0 0 10px rgba(0,255,136,.6)">SCORE: 0 &nbsp; VIDAS: ❤❤❤</div>
+      <canvas id="game-canvas" width="700" height="380" style="border:1px solid rgba(0,255,136,.2);box-shadow:0 0 30px rgba(0,255,136,.07);display:block;max-width:100%;background:#080a0f"></canvas>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center">
+        <button id="btn-left"  style="font-family:'Press Start 2P',monospace;font-size:.45rem;color:rgba(244,241,235,.6);background:rgba(244,241,235,.04);border:1px solid rgba(244,241,235,.15);padding:.55rem 1rem;cursor:pointer;transition:all .15s">◀ IZQ</button>
+        <button id="btn-fire"  style="font-family:'Press Start 2P',monospace;font-size:.45rem;color:#00ff88;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.4);padding:.55rem 1rem;cursor:pointer">🔫 DISPARAR</button>
+        <button id="btn-right" style="font-family:'Press Start 2P',monospace;font-size:.45rem;color:rgba(244,241,235,.6);background:rgba(244,241,235,.04);border:1px solid rgba(244,241,235,.15);padding:.55rem 1rem;cursor:pointer">DER ▶</button>
+        <button id="btn-start" style="font-family:'Press Start 2P',monospace;font-size:.45rem;color:#00ff88;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.4);padding:.55rem 1rem;cursor:pointer">▶ INICIAR</button>
+      </div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:rgba(244,241,235,.18);text-align:center">Canvas puro · Space Invaders style · por Juan Sebastián</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Juan Sebastián Sánchez Urbano · Cali, Colombia 🇨🇴</span>
+  <div class="footer-links">
+    <a href="https://github.com/sebasurb01" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/sebasurb01" target="_blank">LinkedIn</a>
+    <a href="mailto:juansancheurb@unicauca.edu.co">Email</a>
+  </div>
+  <span>v4.0 · 2026</span>
+</footer>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: .08 });
+document.querySelectorAll('.rev,.proj-card,.gd-card,.srv,.exp-item,.edu-card').forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * .08 + 's';
+  io.observe(el);
+});
+function toggleCase(btn) {
+  const body = btn.nextElementSibling;
+  const open = body.classList.toggle('open');
+  btn.querySelector('span:last-child').textContent = open ? '−' : '+';
+  btn.querySelector('span:first-child').textContent = open ? 'Ocultar caso de estudio' : 'Ver caso de estudio';
+}
+</script>
+
+<script>
+(function(){
+  const canvas=document.getElementById('game-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const scoreEl=document.getElementById('score-display');
+  let state='idle',score=0,lives=3,animId=null;
+  const ship={x:W/2,y:H-50,w:36,h:28,speed:5};
+  let bullets=[],eBullets=[],enemies=[],particles=[];
+  let eDir=1,eSpeed=0.4,shootCooldown=0;
+  const keys={};
+  document.addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(e.code==='Space'){e.preventDefault();shoot()}
+    if(e.code==='Enter')startGame();
+  });
+  document.addEventListener('keyup',e=>delete keys[e.code]);
+  const btnL=document.getElementById('btn-left'),btnR=document.getElementById('btn-right');
+  const btnF=document.getElementById('btn-fire'),btnS=document.getElementById('btn-start');
+  if(btnL){
+    btnL.addEventListener('mousedown',()=>keys['ArrowLeft']=true);btnL.addEventListener('mouseup',()=>delete keys['ArrowLeft']);
+    btnL.addEventListener('touchstart',e=>{e.preventDefault();keys['ArrowLeft']=true});btnL.addEventListener('touchend',()=>delete keys['ArrowLeft']);
+  }
+  if(btnR){
+    btnR.addEventListener('mousedown',()=>keys['ArrowRight']=true);btnR.addEventListener('mouseup',()=>delete keys['ArrowRight']);
+    btnR.addEventListener('touchstart',e=>{e.preventDefault();keys['ArrowRight']=true});btnR.addEventListener('touchend',()=>delete keys['ArrowRight']);
+  }
+  if(btnF){btnF.addEventListener('click',shoot);btnF.addEventListener('touchstart',e=>{e.preventDefault();shoot()})}
+  if(btnS){btnS.addEventListener('click',startGame)}
+  function shoot(){
+    if(state!=='playing'||shootCooldown>0)return;
+    bullets.push({x:ship.x,y:ship.y-ship.h/2,speed:9});
+    shootCooldown=12;
+  }
+  function initEnemies(){
+    enemies=[];
+    const cols=9,rows=4;
+    const types=[
+      {emoji:'👾',pts:30,color:'#ff00ff'},
+      {emoji:'🛸',pts:20,color:'#00e5ff'},
+      {emoji:'👾',pts:20,color:'#00e5ff'},
+      {emoji:'🐛',pts:10,color:'#a78bfa'},
+    ];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const t=types[r];
+      enemies.push({x:80+c*60,y:60+r*52,emoji:t.emoji,pts:t.pts,color:t.color,alive:true,shootTimer:Math.random()*200+80});
+    }
+  }
+  function startGame(){
+    score=0;lives=3;bullets=[];eBullets=[];particles=[];
+    ship.x=W/2;eDir=1;eSpeed=0.4;
+    initEnemies();state='playing';
+    if(animId)cancelAnimationFrame(animId);
+    loop();
+  }
+  function spawnParticles(x,y,color){
+    for(let i=0;i<8;i++){
+      const a=Math.random()*Math.PI*2,spd=1+Math.random()*3;
+      particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:2+Math.random()*3,color,life:1});
+    }
+  }
+  function update(){
+    if(state!=='playing')return;
+    if(keys['ArrowLeft']||keys['KeyA'])ship.x=Math.max(18,ship.x-ship.speed);
+    if(keys['ArrowRight']||keys['KeyD'])ship.x=Math.min(W-18,ship.x+ship.speed);
+    if(shootCooldown>0)shootCooldown--;
+    bullets=bullets.filter(b=>{b.y-=b.speed;return b.y>0});
+    eBullets=eBullets.filter(b=>{b.y+=b.speed;return b.y<H});
+    const alive=enemies.filter(e=>e.alive);
+    if(!alive.length){state='win';return}
+    let hitWall=false;
+    alive.forEach(e=>{e.x+=eDir*eSpeed});
+    alive.forEach(e=>{if(e.x>W-30||e.x<30)hitWall=true});
+    if(hitWall){eDir*=-1;alive.forEach(e=>e.y+=18);eSpeed=Math.min(eSpeed+0.08,3.5)}
+    alive.forEach(e=>{
+      e.shootTimer--;
+      if(e.shootTimer<=0){
+        const col=alive.filter(o=>Math.abs(o.x-e.x)<10);
+        const bottom=col.reduce((a,b)=>a.y>b.y?a:b);
+        if(e===bottom)eBullets.push({x:e.x,y:e.y+14,speed:3.2,color:e.color});
+        e.shootTimer=Math.random()*160+60;
+      }
+    });
+    bullets.forEach((b,bi)=>{
+      enemies.forEach(e=>{
+        if(!e.alive)return;
+        if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<16){
+          e.alive=false;bullets.splice(bi,1);score+=e.pts;
+          spawnParticles(e.x,e.y,e.color);
+        }
+      });
+    });
+    eBullets.forEach((b,bi)=>{
+      if(Math.abs(b.x-ship.x)<18&&Math.abs(b.y-ship.y)<14){
+        eBullets.splice(bi,1);lives--;
+        spawnParticles(ship.x,ship.y,'#00ff88');
+        if(lives<=0)state='gameover';
+      }
+    });
+    alive.forEach(e=>{if(e.y>H-40)state='gameover'});
+    particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.04;p.r*=0.96});
+    particles=particles.filter(p=>p.life>0);
+    scoreEl.textContent='SCORE: '+score+'   VIDAS: '+'❤'.repeat(Math.max(0,lives));
+  }
+  function draw(){
+    ctx.fillStyle='#080a0f';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    for(let i=0;i<60;i++){ctx.fillRect((i*137+score)%W,(i*97)%H,1,1)}
+    ctx.strokeStyle='rgba(0,255,136,.04)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    if(state==='idle'){
+      ctx.fillStyle='#00ff88';ctx.font='bold 14px "Press Start 2P",monospace';
+      ctx.textAlign='center';ctx.shadowColor='#00ff88';ctx.shadowBlur=20;
+      ctx.fillText('SPACE SHOOTER',W/2,H/2-50);
+      ctx.shadowBlur=0;ctx.fillStyle='rgba(244,241,235,.6)';
+      ctx.font='8px "Press Start 2P",monospace';
+      ctx.fillText('PRESIONA INICIAR',W/2,H/2);
+      ctx.fillStyle='rgba(244,241,235,.3)';ctx.font='7px "JetBrains Mono",monospace';
+      ctx.fillText('← → MOVER   ESPACIO DISPARAR',W/2,H/2+35);
+      return;
+    }
+    if(state==='gameover'||state==='win'){
+      const col=state==='win'?'#00ff88':'#ff4444';
+      ctx.fillStyle=col;ctx.font='bold 12px "Press Start 2P",monospace';
+      ctx.textAlign='center';ctx.shadowColor=col;ctx.shadowBlur=20;
+      ctx.fillText(state==='win'?'¡GANASTE!':'GAME OVER',W/2,H/2-30);
+      ctx.shadowBlur=0;ctx.fillStyle='rgba(244,241,235,.7)';
+      ctx.font='9px "Press Start 2P",monospace';
+      ctx.fillText('SCORE: '+score,W/2,H/2+10);
+      ctx.fillStyle='rgba(244,241,235,.4)';ctx.font='7px "JetBrains Mono",monospace';
+      ctx.fillText('Presiona INICIAR para jugar de nuevo',W/2,H/2+45);
+      particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});
+      ctx.globalAlpha=1;return;
+    }
+    // ground line
+    ctx.strokeStyle='rgba(0,255,136,.18)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,H-20);ctx.lineTo(W,H-20);ctx.stroke();
+    // bullets player
+    bullets.forEach(b=>{
+      ctx.fillStyle='#00ff88';ctx.shadowColor='#00ff88';ctx.shadowBlur=8;
+      ctx.fillRect(b.x-1.5,b.y,3,12);ctx.shadowBlur=0;
+    });
+    // enemy bullets
+    eBullets.forEach(b=>{
+      ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=6;
+      ctx.fillRect(b.x-1.5,b.y,3,10);ctx.shadowBlur=0;
+    });
+    // enemies
+    ctx.font='20px serif';ctx.textAlign='center';
+    enemies.forEach(e=>{
+      if(!e.alive)return;
+      ctx.fillText(e.emoji,e.x,e.y+8);
+      ctx.strokeStyle=e.color;ctx.lineWidth=1;ctx.globalAlpha=.22;
+      ctx.beginPath();ctx.arc(e.x,e.y,17,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=1;
+    });
+    // ship
+    ctx.save();
+    ctx.strokeStyle='#00ff88';ctx.lineWidth=2;ctx.shadowColor='#00ff88';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.moveTo(ship.x,ship.y-ship.h/2);ctx.lineTo(ship.x+ship.w/2,ship.y+ship.h/2);ctx.lineTo(ship.x-ship.w/2,ship.y+ship.h/2);ctx.closePath();
+    ctx.fillStyle='rgba(0,255,136,.1)';ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ship.x,ship.y-ship.h/2-6);ctx.lineTo(ship.x,ship.y-ship.h/2);ctx.lineWidth=3;ctx.stroke();
+    ctx.restore();
+    // particles
+    particles.forEach(p=>{
+      ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=4;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+  function loop(){update();draw();animId=requestAnimationFrame(loop)}
+  draw();
+})();
+</script>
+</body>
+</html>
